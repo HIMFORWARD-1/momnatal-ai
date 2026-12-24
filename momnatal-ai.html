@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MomNatal AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--p:#7B4FA0;--g:#2E9E6B;--r:#c0392b;--bg:#fff;--fg:#1d1530;--c:#f5f0fa;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17102a;--fg:#fff;--c:#2a1f45}}
+:root[data-theme="dark"]{--bg:#17102a;--fg:#fff;--c:#2a1f45}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,sans-serif}
+header{background:var(--p);color:#fff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header b{font-size:20px;flex:1}
+select,input,textarea{font:inherit;min-height:44px;padding:4px 8px;border:2px solid var(--p);border-radius:10px;background:var(--bg);color:var(--fg)}
+main{padding:12px;max-width:760px;margin:auto}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;font-weight:700;min-height:46px;padding:6px 14px;border-radius:12px;border:2px solid var(--p);background:var(--p);color:#fff;cursor:pointer;margin:3px 3px 3px 0}
+button.a{background:var(--bg);color:var(--p)}button.g{background:var(--g);border-color:var(--g)}button.r{background:var(--r);border-color:var(--r)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid var(--g);outline-offset:2px}
+.card{background:var(--c);border-radius:14px;padding:12px;margin:8px 0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.k div{background:var(--c);border-radius:14px;padding:10px;text-align:center}.k b{font-size:28px;display:block}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:14px}
+.RED{background:var(--r)}.AMBER{background:#d68910}.GREEN{background:var(--g)}
+.bar{background:var(--c);border-radius:8px;height:22px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+label{display:block;margin:6px 0 2px;font-weight:600}.sg label{display:inline-block;margin:4px 10px 4px 0;font-weight:400}
+.note{font-size:14px;opacity:.85}.big{font-size:24px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid var(--c)}
+</style></head><body>
+<header><b>MomNatal AI</b>
+<label for="role" style="margin:0">Role</label>
+<select id="role" onchange="R=this.value;go('dash')"><option value="HIM">HIM / Records</option><option value="MID">Midwife / Nurse</option><option value="DOC">Doctor</option><option value="MOM">Mother</option></select>
+<select id="lang" aria-label="Language" onchange="L=this.value;render()"><option value="en">English</option><option value="ig">Igbo</option><option value="pcm">Pidgin</option></select>
+<span id="net" class="note" style="color:#fff"></span></header>
+<main><nav id="nav"></nav><div id="v"></div>
+<p class="note">AI support only. Not a diagnosis. Follow your clinician. Demo data is fictional. · <a href="#" onclick="resetDemo();return false" style="color:var(--p)">Reset demo</a></p>
+<p class="note">About: many mothers in Nigeria miss antenatal visits, tests and danger signs because nobody tracks them. MomNatal AI helps clinics register mothers, follow the WHO 8 contacts, flag missed visits and danger signs, and train staff in a virtual clinic.<br>Built by Ugwu Tochi Peace, Enugu, Nigeria</p></main>
+<script>
+var W=[12,20,26,30,34,36,38,40],DAY=864e5,NOW=new Date();NOW.setHours(12,0,0,0);
+var SIGNS={bleed:"Bleeding",head:"Severe headache",swell:"Swelling of face/hands",fever:"Fever",move:"Reduced baby movement",leak:"Leaking fluid"};
+var T={reminder:{en:function(n,d){return "Hello "+n+", your antenatal visit is on "+d+". Please come and bring your card."},
+ ig:function(n,d){return "Nne "+n+", ụbọchị nleba anya gị n'ụlọ ọgwụ bụ "+d+". Biko bịa, weta kaadị gị."},
+ pcm:function(n,d){return "Mama "+n+", your clinic visit na "+d+". Abeg come, bring your card."}},
+ danger:{en:"Go to clinic at once if you have: bleeding, bad headache, swollen face or hands, fever, baby not moving well, or water leaking.",
+ ig:"Gaa ụlọ ọgwụ ozugbo ma ọ bụrụ na i nwere: ọbara ọ na-agba, isi ọwụwa dị njọ, ihu ma ọ bụ aka ọzịzị, ahụ ọkụ, nwa anaghị akpagharị, ma ọ bụ mmiri na-asọ.",
+ pcm:"Run go clinic sharp-sharp if you get: blood, serious headache, swell for face or hand, fever, pikin no dey move well, or water dey comot."},
+ next:{en:"Your next visit",ig:"Nleba anya ọzọ gị",pcm:"Your next visit"},bring:{en:"Bring: your card, urine sample, money for tests.",ig:"Weta: kaadị gị, mmamịrị, ego maka nyocha.",pcm:"Bring: your card, urine, money for test."}};
+var R="HIM",L="en",V="dash",SEL=null,DB=load();
+function load(){try{var d=JSON.parse(localStorage.getItem("mn_db"));if(d&&d.m)return d}catch(e){}return demo()}
+function save(){try{localStorage.setItem("mn_db",JSON.stringify(DB));document.getElementById("net").textContent=navigator.onLine?"Saved on device":"Saved offline"}catch(e){}}
+function demo(){var N=[["Ngozi A.",24,"Enugu North",100,0,[[0,"118/76",11.5,[]],[1,"120/78",11,[]]]],["Chioma E.",31,"Nsukka",160,0,[[0,"150/95",9.5,["head","swell"]]]],["Amaka O.",17,"Udi",95,0,[[0,"110/70",10.5,[]]]],["Ifeoma N.",38,"Enugu East",210,1,[[0,"130/85",10.2,[]],[1,"138/88",10.4,[]],[2,"142/92",9.8,["head"]],[3,"136/84",10.5,[]]]],["Blessing U.",27,"Nkanu West",30,0,[]],["Adaeze I.",29,"Enugu South",140,0,[[0,"116/74",12,[]],[1,"118/76",11.8,[]],[2,"120/80",11.6,[]]]],["Uche M.",22,"Isi-Uzo",70,0,[[0,"112/72",11,[]]]],["Obiageli K.",36,"Oji River",250,0,[[0,"122/80",11.2,[]],[1,"124/80",11,[]],[2,"126/82",11,[]],[3,"128/84",10.8,[]],[4,"126/80",11,[]],[5,"124/80",11.1,[]]]],["Nneka D.",26,"Udenu",125,0,[[0,"119/78",11.5,[]]]],["Ijeoma C.",33,"Aninri",180,0,[[0,"134/86",10.6,[]],[1,"136/88",10.3,[]],[2,"132/86",10.4,["fever"]]]],["Kosi T.",19,"Ezeagu",50,0,[]],["Oluchi P.",28,"Enugu North",85,0,[[0,"114/72",12,[]]]]];
+ return{m:N.map(function(n,i){return{id:i+1,name:n[0],age:n[1],lga:n[2],addr:n[2]+" (demo address)",nok:"Demo next of kin",nokPhone:"0701"+(1000000+i*1111),nokAddr:n[2]+" (demo)",phone:"080"+(30000000+i*1111),lmp:iso(new Date(NOW-n[3]*DAY)),cs:n[4],blood:"O+",clinic:"Demo PHC",visits:n[5].map(function(v){return{c:v[0],bp:v[1],hb:v[2],signs:v[3],w:60}})}}),r:[{id:1,mid:2,to:"General Hospital Enugu",why:"High BP, headache, swelling",st:"sent",note:""}]}}
+function resetDemo(){DB=demo();save();go("dash")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function iso(d){return d.toISOString().slice(0,10)}
+function pd(s){return new Date(s+"T12:00:00")}
+function fd(d){return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function edd(m){return new Date(pd(m.lmp).getTime()+280*DAY)}
+function ga(m){var d=Math.floor((NOW-pd(m.lmp))/DAY);return Math.floor(d/7)+"w "+d%7+"d"}
+function gaw(m){return (NOW-pd(m.lmp))/DAY/7}
+function cdate(m,i){return new Date(pd(m.lmp).getTime()+W[i]*7*DAY)}
+function missed(m){var o=[];W.forEach(function(w,i){if(cdate(m,i).getTime()+7*DAY<NOW&&!m.visits.some(function(v){return v.c==i}))o.push(i)});return o}
+function nextC(m){for(var i=0;i<8;i++)if(!m.visits.some(function(v){return v.c==i}))return i;return -1}
+function risk(m){var f=[],l=m.visits[m.visits.length-1];if(m.age<18)f.push("Age under 18");if(m.age>35)f.push("Age over 35");if(m.cs)f.push("Previous C-section");
+ if(l){var b=l.bp.split("/");if(+b[0]>=140||+b[1]>=90)f.push("BP "+l.bp+" (140/90 or more)");if(l.hb<10)f.push("Hb "+l.hb+" g/dL (below 10)");l.signs.forEach(function(s){f.push(SIGNS[s])})}
+ var danger=l&&(f.some(function(x){return /BP|Hb|Bleeding|headache|Swelling|Fever|movement|fluid/i.test(x)}));
+ return{f:f,lvl:danger?"RED":f.length?"AMBER":"GREEN"}}
+function dq(m){var q=[];if(!/^\d{10,11}$/.test(m.phone))q.push("phone");if(!m.lga)q.push("LGA");if(!m.lmp)q.push("LMP");if(!m.blood)q.push("blood group");if(!m.nok)q.push("next of kin");if(!/^\d{10,11}$/.test(m.nokPhone||""))q.push("next of kin phone");return q}
+function go(v,id){V=v;if(id)SEL=id;render();scrollTo(0,0)}
+function M(id){return DB.m.filter(function(x){return x.id==id})[0]}
+function tag(l){return '<span class="tag '+l+'">'+l+'</span>'}
+function render(){var n=document.getElementById("nav"),h="";
+ var tabs=R=="MOM"?[["mom","My page"]]:[["dash","Dashboard"],["list","Mothers"],["refs","Referrals"]].concat(R=="HIM"?[["add","+ Register"]]:[]);
+ if(R=="MOM"&&V!="mom")V="mom";if(R!="MOM"&&V=="mom")V="dash";
+ tabs.forEach(function(t){h+='<button class="'+(V==t[0]?"":"a")+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'});n.innerHTML=h;
+ document.getElementById("v").innerHTML=({dash:dash,list:list,refs:refs,add:add,one:one,mom:mom})[V]();save()}
+function dash(){var due=0,mis=0,hi=0,dqn=0,c4=0,c8=0,done=0,miss=0;
+ DB.m.forEach(function(m){var x=missed(m);mis+=x.length?1:0;miss+=x.length;done+=m.visits.length;if(risk(m).lvl=="RED")hi++;dqn+=dq(m).length?1:0;if(m.visits.length>=4)c4++;if(m.visits.length>=8)c8++;
+  var nc=nextC(m);if(nc>=0){var dd=(cdate(m,nc)-NOW)/DAY;if(dd>=0&&dd<=7)due++}});
+ var op=DB.r.filter(function(r){return r.st!="closed"}).length,n=DB.m.length;
+ function bar(l,a,b){return '<p>'+l+': <b>'+a+'/'+b+'</b> ('+Math.round(100*a/Math.max(b,1))+'%)</p><div class="bar"><i style="width:'+100*a/Math.max(b,1)+'%"></i></div>'}
+ return '<div class="k"><div><b>'+due+'</b>Due this week</div><div><b>'+mis+'</b>Missed visits</div><div><b style="color:var(--r)">'+hi+'</b>High risk</div><div><b>'+op+'/'+(DB.r.length-op)+'</b>Referrals open/closed</div><div><b>'+dqn+'</b>Data issues</div></div>'+
+ '<div class="card"><h3>Contacts</h3>'+bar("Visits completed",done,done+miss)+bar("Mothers with 4+ contacts",c4,n)+bar("Mothers with all 8 contacts",c8,n)+'</div>'+
+ '<button class="g" onclick="csv()">Export CSV register</button>'}
+function list(){var h="";DB.m.forEach(function(m){var k=risk(m);h+='<div class="card"><b>'+m.name+'</b> '+tag(k.lvl)+'<br>'+ga(m)+' · EDD '+fd(edd(m))+(missed(m).length?' · <b>Missed '+missed(m).length+'</b>':'')+'<br><button class="a" onclick="go(\'one\','+m.id+')">Open</button></div>'});return h}
+function one(){var m=M(SEL),k=risk(m),nc=nextC(m),h='<button class="a" onclick="go(\'list\')">← Back</button><div class="card"><h2>'+m.name+' '+tag(k.lvl)+'</h2>Age '+m.age+' · '+esc(m.lga)+' · '+esc(m.phone)+'<br>Address: '+esc(m.addr||"–")+'<br>Next of kin: '+esc(m.nok||"–")+' · '+esc(m.nokPhone||"–")+' · '+esc(m.nokAddr||"–")+'<br>Gestation '+ga(m)+' · EDD '+fd(edd(m))+' · Blood '+m.blood+'</div>';
+ if(k.lvl=="RED")h+='<div class="card" style="border:3px solid var(--r)"><b style="color:var(--r)">Refer now</b><br>'+k.f.join("; ")+'</div>';
+ else if(k.f.length)h+='<div class="card">Watch: '+k.f.join("; ")+'</div>';
+ var dqs=dq(m);if(dqs.length&&R=="HIM")h+='<div class="card">Missing data: '+dqs.join(", ")+'</div>';
+ h+='<div class="card"><h3>8 WHO contacts</h3><table>';W.forEach(function(w,i){var v=m.visits.filter(function(x){return x.c==i})[0];h+='<tr><td>'+(i+1)+' ('+w+'w)</td><td>'+fd(cdate(m,i))+'</td><td>'+(v?'✓ BP '+v.bp+', Hb '+v.hb:missed(m).indexOf(i)>=0?'<b style="color:var(--r)">Missed</b>':'–')+'</td></tr>'});h+='</table></div>';
+ if(nc>=0&&(R=="HIM"||R=="MID"))h+='<div class="card"><h3>Reminder (copy)</h3>'+["en","ig","pcm"].map(function(l){return '<label>'+l.toUpperCase()+'</label><textarea readonly rows="2" style="width:100%">'+T.reminder[l](m.name,fd(cdate(m,nc)))+'</textarea>'}).join("")+'<span class="note">Igbo and Pidgin drafts need review by a native speaker.</span></div>';
+ if(R=="MID"&&nc>=0)h+='<div class="card"><h3>Record contact '+(nc+1)+'</h3><label for="s">Systolic</label><input id="s" type="number" value="118"><label for="d">Diastolic</label><input id="d" type="number" value="76"><label for="hb">Hb (g/dL)</label><input id="hb" type="number" step="0.1" value="11"><label for="wt">Weight (kg)</label><input id="wt" type="number" value="62"><div class="sg"><p>Danger signs</p>'+Object.keys(SIGNS).map(function(s){return '<label><input type="checkbox" value="'+s+'"> '+SIGNS[s]+'</label>'}).join("")+'</div><button class="g" onclick="rec('+m.id+','+nc+')">Save visit</button></div>';
+ if(R=="MID"||R=="HIM")h+='<button class="r" onclick="refer('+m.id+')">Create referral</button> ';
+ return h+'<button class="a" onclick="explain('+m.id+')">Explain this record (AI)</button><div id="ai"></div>'}
+function rec(id,c){var m=M(id),s=[].slice.call(document.querySelectorAll(".sg input:checked")).map(function(x){return x.value});
+ m.visits.push({c:c,bp:document.getElementById("s").value+"/"+document.getElementById("d").value,hb:+document.getElementById("hb").value,w:+document.getElementById("wt").value,signs:s});save();render()}
+function refer(id){var m=M(id),k=risk(m),to=prompt("Receiving facility?","General Hospital Enugu");if(!to)return;DB.r.push({id:Date.now(),mid:id,to:to,why:k.f.join("; ")||"Clinical concern",st:"sent",note:""});save();go("refs")}
+function refs(){var h="";if(!DB.r.length)return "<p>No referrals.</p>";DB.r.forEach(function(r){var m=M(r.mid),i=["sent","received","seen","closed"].indexOf(r.st);
+ h+='<div class="card"><b>'+m.name+'</b> → '+r.to+'<br>'+r.why+'<br>Status: <b>'+r.st+'</b>'+(r.note?'<br>Outcome: '+r.note:'')+'<br>';
+ if(i<2&&R!="MOM")h+='<button onclick="adv('+r.id+')">Mark '+["received","seen"][i]+'</button>';
+ if(i==2)h+=R=="DOC"?'<button class="g" onclick="closeR('+r.id+')">Close with outcome</button>':'<span class="note">Only a doctor can close.</span>';
+ h+='</div>'});return h}
+function adv(id){DB.r.forEach(function(r){if(r.id==id)r.st=r.st=="sent"?"received":"seen"});save();render()}
+function closeR(id){var n=prompt("Outcome note");if(!n)return;DB.r.forEach(function(r){if(r.id==id){r.st="closed";r.note=n}});save();render()}
+function add(){return '<div class="card"><h3>Register mother</h3><label for="n">Name</label><input id="n"><label for="a">Age</label><input id="a" type="number"><label for="ph">Phone</label><input id="ph" type="tel"><label for="lg">LGA</label><input id="lg"><label for="ad">Home address</label><input id="ad" autocomplete="street-address"><label for="lm">LMP date</label><input id="lm" type="date"><label for="bg">Blood group</label><input id="bg"><h4>Next of kin / contact person</h4><label for="nk">Next of kin name</label><input id="nk"><label for="np">Next of kin phone</label><input id="np" type="tel"><label for="na">Next of kin address</label><input id="na"><label>Previous C-section <input type="checkbox" id="cs"></label><br><button class="g" onclick="reg()">Save</button></div>'}
+function reg(){var g=function(i){return document.getElementById(i).value.trim()};if(!g("n")||!g("lm")){alert("Name and LMP are required");return}
+ var id=DB.m.length?Math.max.apply(0,DB.m.map(function(x){return x.id}))+1:1;DB.m.push({id:id,name:g("n"),age:+g("a"),phone:g("ph"),lga:g("lg"),addr:g("ad"),nok:g("nk"),nokPhone:g("np"),nokAddr:g("na"),lmp:g("lm"),blood:g("bg"),cs:document.getElementById("cs").checked?1:0,clinic:"Demo PHC",visits:[]});save();go("one",id)}
+function mom(){var h='<label for="who">I am</label><select id="who" onchange="SEL=+this.value;render()">'+DB.m.map(function(m){return '<option value="'+m.id+'"'+(SEL==m.id?" selected":"")+'>'+m.name+'</option>'}).join("")+'</select>';
+ var m=M(SEL||DB.m[0].id),nc=nextC(m);return h+'<div class="card big"><b>'+m.name+'</b><br>Gestation: '+ga(m)+'<br>'+T.next[L]+': <b>'+(nc>=0?fd(cdate(m,nc)):"–")+'</b><br>'+T.bring[L]+'</div><div class="card big" style="border:3px solid var(--r)">'+T.danger[L]+'</div>'}
+function csv(){var rows=[["Name","Age","Phone","Address","LGA","Next of kin","NOK phone","NOK address","LMP","EDD","Gestation","Contacts done","Missed","Risk"]];DB.m.forEach(function(m){rows.push([m.name,m.age,m.phone,m.addr||"",m.lga,m.nok||"",m.nokPhone||"",m.nokAddr||"",m.lmp,iso(edd(m)),ga(m),m.visits.length,missed(m).length,risk(m).lvl])});
+ var t=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(t);a.download="anc-register.csv";a.click()}
+async function explain(id){var m=M(id),k=risk(m),box=document.getElementById("ai"),txt="Gestation "+ga(m)+", EDD "+fd(edd(m))+". "+m.visits.length+" of 8 contacts done"+(missed(m).length?", "+missed(m).length+" missed":"")+". Risk: "+k.lvl+(k.f.length?" because "+k.f.join("; "):"")+". "+(k.lvl=="RED"?"WHO ANC advice: refer now to a facility able to manage it.":"Continue the contact schedule.");
+ box.innerHTML='<div class="card">Working…</div>';
+ try{if(window.LanguageModel){var s=await LanguageModel.create();txt=await s.prompt("Explain this antenatal record simply for a midwife in 3 sentences: "+txt)}}catch(e){}
+ var p=document.createElement("p");p.textContent=txt;box.innerHTML='<div class="card"><b>Summary</b></div>';box.firstChild.appendChild(p);var n=document.createElement("p");n.className="note";n.textContent="AI support only. Not a diagnosis. Follow your clinician.";box.firstChild.appendChild(n)}
+window.addEventListener("online",save);window.addEventListener("offline",save);render();
+</script></body></html>

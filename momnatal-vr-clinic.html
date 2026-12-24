@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MomNatal VR Clinic</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.5.0/aframe.min.js"></script>
+<style>
+:root{--p:#7B4FA0;--g:#2E9E6B;--bg:#fff;--fg:#1d1530;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1530;--fg:#fff;--card:#2a1f45}}
+:root[data-theme="dark"]{--bg:#1d1530;--fg:#fff;--card:#2a1f45}
+html,body{margin:0;height:100%;background:var(--bg);font-family:system-ui,sans-serif}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#ui{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);z-index:10;padding:10px}
+#panel{background:var(--card);color:var(--fg);border:3px solid var(--p);border-radius:16px;padding:14px;max-width:560px;margin:0 auto;font-size:18px;line-height:1.35}
+#panel h2{margin:0 0 6px;font-size:20px;color:var(--p)}
+button{font:inherit;font-weight:700;min-height:48px;margin:5px 4px 0 0;padding:8px 16px;border-radius:12px;border:2px solid var(--p);background:var(--p);color:#fff;cursor:pointer}
+button.alt{background:var(--card);color:var(--p)}
+button:focus-visible{outline:4px solid var(--g);outline-offset:2px}
+#fb{font-weight:700;margin-top:6px}.ok{color:var(--g)}.no{color:#c0392b}
+input{font:inherit;min-height:44px;padding:4px 10px;border-radius:10px;border:2px solid var(--p);width:60%}
+#cert{border:4px double var(--g);padding:12px;margin-top:8px;text-align:center}
+footer{position:fixed;top:env(safe-area-inset-top,0px);left:8px;z-index:10;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}
+</style>
+</head>
+<body>
+<footer>MomNatal VR Clinic · Built by Ugwu Tochi Peace, Enugu, Nigeria</footer>
+<a-scene renderer="colorManagement:true" vr-mode-ui="enterVRButton:#vrbtn" background="color:#cfe9dc">
+  <a-entity light="type:ambient;intensity:0.8"></a-entity>
+  <a-entity light="type:directional;intensity:0.6" position="2 4 2"></a-entity>
+  <a-plane rotation="-90 0 0" width="8" height="8" color="#e9e2f1"></a-plane>
+  <a-box position="0 1.5 -4" width="8" height="3" depth="0.1" color="#f6f1fa"></a-box>
+  <a-box position="-4 1.5 0" width="0.1" height="3" depth="8" color="#f1ebf7"></a-box>
+  <a-box position="4 1.5 0" width="0.1" height="3" depth="8" color="#f1ebf7"></a-box>
+  <a-box position="0 3 0" width="8" height="0.1" depth="8" color="#fff"></a-box>
+
+  <!-- poster -->
+  <a-box position="-2.5 1.8 -3.9" width="1.2" height="1.6" depth="0.05" color="#2E9E6B"></a-box>
+  <a-text value="DANGER SIGNS\nHeadache\nBleeding\nSwollen face\nFever" position="-3 2.3 -3.85" width="2" color="#fff"></a-text>
+
+  <!-- bed -->
+  <a-box position="-1.8 0.4 -2.4" width="1" height="0.4" depth="2.2" color="#7B4FA0"></a-box>
+  <a-box position="-1.8 0.65 -2.8" width="0.7" height="0.12" depth="0.4" color="#fff"></a-box>
+
+  <!-- hotspots -->
+  <a-entity id="bp" class="hot" position="-0.3 0.9 -2.2">
+    <a-box width="0.35" height="0.25" depth="0.25" color="#444"></a-box>
+    <a-text value="BP machine" align="center" position="0 0.3 0" width="2.4" color="#222"></a-text>
+  </a-entity>
+  <a-entity id="scale" class="hot" position="1 0.08 -2">
+    <a-cylinder radius="0.35" height="0.1" color="#2E9E6B"></a-cylinder>
+    <a-text value="Weighing scale" align="center" position="0 0.45 0" width="2.4" color="#222"></a-text>
+  </a-entity>
+  <a-entity id="tape" class="hot" position="2.2 1 -2.6">
+    <a-torus radius="0.15" radius-tubular="0.04" color="#e67e22"></a-torus>
+    <a-text value="Tape measure" align="center" position="0 0.4 0" width="2.4" color="#222"></a-text>
+  </a-entity>
+  <a-entity id="doppler" class="hot" position="0.9 1 -3.4">
+    <a-cylinder radius="0.07" height="0.4" color="#3498db"></a-cylinder>
+    <a-text value="Doppler" align="center" position="0 0.45 0" width="2.4" color="#222"></a-text>
+  </a-entity>
+  <a-entity id="register" class="hot" position="2.9 0.95 -1.6">
+    <a-box width="0.6" height="0.08" depth="0.45" color="#c0392b"></a-box>
+    <a-box position="0 -0.5 0" width="0.9" height="0.9" depth="0.6" color="#b08968"></a-box>
+    <a-text value="Register book" align="center" position="0 0.3 0" width="2.4" color="#222"></a-text>
+  </a-entity>
+
+  <a-entity id="rig" position="0 0 1.2">
+    <a-camera look-controls cursor="rayOrigin:mouse" raycaster="objects:.hot" position="0 1.6 0"></a-camera>
+    <a-entity laser-controls="hand:right" raycaster="objects:.hot"></a-entity>
+    <a-entity laser-controls="hand:left" raycaster="objects:.hot"></a-entity>
+  </a-entity>
+</a-scene>
+
+<div id="ui"><div id="panel" role="region" aria-live="polite"></div></div>
+<button id="vrbtn" style="display:none" aria-hidden="true"></button>
+
+<script>
+var S=[
+ {n:"1. First antenatal visit",steps:[
+  {t:"Welcome the mother. Tap the REGISTER BOOK to register her.",hot:"register"},
+  {t:"Tap the BP MACHINE and take her blood pressure (118/76: normal).",hot:"bp"},
+  {t:"Tap the WEIGHING SCALE to record her weight (64 kg).",hot:"scale"},
+  {t:"Her LMP is 1 March 2026. What is her EDD (LMP + 280 days)?",q:["6 December 2026","1 December 2026","8 January 2027"],a:0,why:"LMP + 280 days (40 weeks) = 6 December 2026."}]},
+ {n:"2. Spot the danger sign",steps:[
+  {t:"A mother has a bad headache and a swollen face. Tap the BP MACHINE.",hot:"bp"},
+  {t:"BP is 160/110. This may be pre-eclampsia. What do you do?",q:["Refer now","Rest at home, return next week","Give paracetamol and send home"],a:0,why:"BP 140/90 or more with headache and swelling is a danger sign: refer now."},
+  {t:"Tap the DOPPLER to check the baby's heartbeat while the referral is prepared.",hot:"doppler"}]},
+ {n:"3. Missed visit follow-up",steps:[
+  {t:"Tap the REGISTER BOOK and find the mother who missed her 26-week contact.",hot:"register"},
+  {t:"How do you reach her first?",q:["Send a reminder by SMS or WhatsApp","Wait until she comes","Remove her from the register"],a:0,why:"Reach out early. Missed visits are followed up, never dropped."},
+  {t:"Book a new date. When is best?",q:["Within the next week","In three months","After delivery"],a:0,why:"A missed 26-week contact should be rescheduled within days."}]}
+];
+var P=document.getElementById('panel'),cur=-1,step=0,score=0,total=0,locked=false;
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function menu(){
+ cur=-1;var done=load('mn_done')||{};
+ var h='<h2>MomNatal VR Clinic</h2>Pick a training scenario. Look around, then tap or point at objects. Use the VR icon at the bottom right if your device supports it.<br>';
+ S.forEach(function(s,i){h+='<button onclick="start('+i+')">'+(done[i]!==undefined?'✓ ':'')+s.n+'</button>'});
+ if(Object.keys(done).length==S.length)h+='<br><button class="alt" onclick="cert()">View my certificate</button>';
+ P.innerHTML=h;
+}
+function start(i){cur=i;step=0;score=0;total=0;show()}
+function fb(m,c){var e=document.getElementById('fb');if(e){e.className=c;e.textContent=m}}
+function show(){
+ var s=S[cur].steps[step];
+ var h='<h2>'+S[cur].n+' · Step '+(step+1)+'/'+S[cur].steps.length+'</h2>'+s.t+'<div id="fb"></div>';
+ if(s.q)s.q.forEach(function(o,i){h+='<button class="alt" onclick="ans('+i+')">'+o+'</button>'});
+ else h+='<br><button class="alt" onclick="hint()">Hint</button>';
+ h+='<button class="alt" onclick="menu()">Menu</button>';
+ P.innerHTML=h;locked=false;
+}
+function hint(){fb('Look for: '+S[cur].steps[step].hot.toUpperCase(),'ok')}
+function next(){step++;if(step>=S[cur].steps.length)finish();else show()}
+function ans(i){
+ if(locked)return;var s=S[cur].steps[step];total++;
+ if(i==s.a){score++;locked=true;fb('Correct! '+s.why,'ok');setTimeout(next,1800)}
+ else fb('Not quite. Try again.','no');
+}
+function finish(){
+ var d=load('mn_done')||{};d[cur]=score;save('mn_done',d);
+ P.innerHTML='<h2>Scenario complete</h2>Quiz score: '+score+'/'+Math.max(total,1)+'<br><button onclick="menu()">Back to menu</button>';
+}
+function cert(){
+ var n=load('mn_name')||'';
+ P.innerHTML='<h2>Certificate</h2><label for="nm">Your name</label><br><input id="nm" value="'+n.replace(/"/g,'')+'" autocomplete="name"><br><button onclick="mk()">Show certificate</button><button class="alt" onclick="menu()">Menu</button><div id="cc"></div>';
+}
+function mk(){
+ var n=document.getElementById('nm').value.trim()||'Trainee';save('mn_name',n);
+ var el=document.createElement('span');el.textContent=n;
+ document.getElementById('cc').innerHTML='<div id="cert"><b>Completed MomNatal VR Clinic training</b><br>Awarded to <b>'+el.innerHTML+'</b><br>'+new Date().toLocaleDateString()+'</div>';
+}
+document.querySelectorAll('.hot').forEach(function(e){
+ e.addEventListener('click',function(){
+  if(cur<0)return;var s=S[cur].steps[step];if(!s.hot||locked)return;
+  if(s.hot==e.id){locked=true;fb('Well done!','ok');setTimeout(next,900)}
+  else fb('Not that one. Re-read the instruction.','no');
+ });
+});
+menu();
+</script>
+</body>
+</html>
